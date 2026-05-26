@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>KeePep</title>
+    <link rel="stylesheet" href="/templates/css/style.css">
+    <link rel="stylesheet" href="/templates/css/index.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            KeePep
+        </a>
+        <nav>
+            {% if account_details["password"] %}
+                {% if account_details["access_level"]==1 %}
+                    <a href="/mod" class="btn btn-nav">Панель модератора</a>
+                {% elif account_details["access_level"]==2 %}
+                    <a href="/admin" class="btn btn-nav">Панель админа</a>
+                {% endif %}
+                <a href="/sell_house" class="btn btn-nav">Продать домик</a>
+                <a href="/log_out" class="btn-link">Выйти</a>
+            {% else %}
+                <a href="/login" class="btn-link">Войти</a>
+                <a href="/registration" class="btn-link">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
+    
+    <main>
+        <section class="make-order">
+            {% for house in house_data if house.status in ("for_sale", "currently_rented") %}
+            <div class="card"
+                data-title="{{ house.short_description }}" 
+                data-price="{{ big_num_to_str(house.price) }} ₽{{ '/мес' if(house.type_placement=='lease') else '' }}" 
+                data-address="{{ house.address }}"
+                data-area="{{ house.house_area }} м²"
+                data-floors="{{ house.number_floors }}"
+                data-rooms="{{ house.rooms }}"
+                data-desc="{{ house.description if house.description else '' }}"
+                data-url="/buy_request?id={{ house.id }}">
+                
+                <div class="img-container">
+                    <div class="placeholder-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    </div>
+                    <img src="/image/{{ house.id }}" onerror="this.style.opacity='0'">
+                </div>
+                <div class="card-info">
+                    <h2 class="card-title">{{ house.short_description }}</h2>
+                    <p class="card-address">{{ house.address }}</p>
+                    <p class="card-price">{{ big_num_to_str(house.price) }} ₽{{ '/мес' if(house.type_placement=='lease') else '' }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+    </main>
+    
+    <div id="modal" class="modal">
+        <div class="full-page-modal">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="modal-grid">
+                <div class="modal-image-block">
+                    <img id="m-img" src="" alt="">
+                </div>
+                <div class="modal-info-block">
+                    <div class="modal-header-text">
+                        <h2 id="m-title"></h2>
+                        <p id="m-address" class="modal-location"></p>
+                    </div>
+                    <div class="specs-grid">
+                        <div class="spec-card"><span>Площадь</span><b id="m-area"></b></div>
+                        <div class="spec-card"><span>Этажность</span><b id="m-floors"></b></div>
+                        <div class="spec-card"><span>Комнат</span><b id="m-rooms"></b></div>
+                    </div>
+                    <div class="modal-price-container">
+                        <span class="price-label">Стоимость</span>
+                        <div class="price-spec"><b id="m-price"></b></div>
+                    </div>
+                    <div class="description-section">
+                        <h3>О комплексе и объекте</h3>
+                        <p id="m-desc"></p>
+                    </div>
+                    
+                    <a href="а" id="m-link" class="btn order-large-btn">Оставить заявку</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const modal = document.getElementById('modal');
+        document.addEventListener('click', function(e) {
+            const card = e.target.closest('.card');
+            if (card) {
+                document.getElementById('m-title').innerText = card.dataset.title;
+                document.getElementById('m-address').innerText = card.dataset.address;
+                document.getElementById('m-area').innerText = card.dataset.area;
+                document.getElementById('m-floors').innerText = card.dataset.floors;
+                document.getElementById('m-rooms').innerText = card.dataset.rooms;
+                document.getElementById('m-price').innerText = card.dataset.price;
+                document.getElementById('m-desc').innerText = card.dataset.desc;
+                document.getElementById('m-img').src = card.querySelector('img').src;
+                document.getElementById('m-link').href = card.dataset.url;
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+        });
+        function closeModal() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>

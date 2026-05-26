@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заявка - KeePep</title>
+    <link rel="stylesheet" href="/templates/css/style.css">
+    <link rel="stylesheet" href="/templates/css/index.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            KeePep
+        </a>
+        <nav>
+            <a href="/" class="btn-link">К поиску</a>
+        </nav>
+    </header>
+    
+    <main>
+        <div class="form-container">
+            <h1 class="form-title">Заявка</h1>
+            <form action="/buy_request?id={{ house.id }}" method="POST" class="sell-form">
+                <div class="form-group full-width">
+                    <label>Суммарное количество людей</label>
+                    <input type="number" name="people">
+                </div>
+                
+                <div class="form-group">
+                    <label>Количество детей</label>
+                    <input type="number" name="children">
+                </div>
+                
+                <div class="form-group">
+                    <label>Животные</label>
+                    <select name="pet_status">
+                        <option value="big">Большое животное</option>
+                        <option value="small">Маленькое животное</option>
+                        <option value="without">Нет животного</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Срок начала аренды</label>
+                    <input type="date" name="start-date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Срок окончания аренды</label>
+                    <input type="date" name="end-date" required>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Описание/Пожелания</label>
+                    <textarea name="description"></textarea>
+                </div>
+                
+                <button type="submit" class="btn submit-btn">Отправить заявку</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
+

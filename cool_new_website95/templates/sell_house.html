@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Разместить объект - KeePep</title>
+    <link rel="stylesheet" href="/templates/css/style.css">
+    <link rel="stylesheet" href="/templates/css/index.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            KeePep
+        </a>
+        <nav>
+            <a href="/" class="btn-link">На главную</a>
+            <a href="/login" class="btn-link logout">Выйти</a>
+        </nav>
+    </header>
+    
+    <main>
+        <div class="form-container">
+            <h1 class="form-title">Продать объект</h1>
+            <p class="form-subtitle">Заполните данные о недвижимости для проверки модератором</p>
+            
+            <form action="/sell_house" method="POST" class="sell-form" enctype="multipart/form-data">
+                <div class="form-group full-width">
+                    <label>Название объявления</label>
+                    <input type="text" name="title" placeholder="Например: Коттедж у озера" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Тип покупки</label>
+                    <select name="type_placement">
+                        <option value="sale">Продажа</option>
+                        <option value="lease">Аренда</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Тип недвижимости</label>
+                    <select name="type">
+                        <option value="flat">Квартира</option>
+                        <option value="private_home">Частный дом (без участка)</option>
+                        <option value="with_plot">Частный дом (с участком)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Цена (₽)</label>
+                    <input type="number" name="price" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Площадь (м²)</label>
+                    <input type="text" name="area" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Количество этажей</label>
+                    <input type="number" name="number_floors" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Комнат</label>
+                    <input type="number" name="rooms" required>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Адрес</label>
+                    <input type="text" name="address" required>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Описание</label>
+                    <textarea name="description"></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Фотография</label>
+                    <div class="file-upload" onclick="document.getElementById('file-input').click()">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <p id="file-name">Выбрать файл</p>
+                        <input type="file" id="file-input" name="image" style="display: none;" onchange="updateFileName(this)">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn submit-btn">Отправить</button>
+            </form>
+        </div>
+    </main>
+    
+    <script>
+        function updateFileName(input) {
+            const name = input.files[0] ? input.files[0].name : "Выбрать файл";
+            document.getElementById('file-name').innerText = name;
+        }
+    </script>
+</body>
+</html>

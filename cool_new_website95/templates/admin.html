@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель - KeePep</title>
+    <link rel="stylesheet" href="/templates/css/style.css">
+    <link rel="stylesheet" href="/templates/css/admin.css">
+</head>
+<body>
+    <div class="container">
+        <div class="table-section">
+            <h1>Таблица: <span id="currentTableName">Выберите категорию</span></h1>
+            <table id="dataTable">
+                <thead><tr id="tableHeaders"></tr></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        
+        <div class="actions-section">
+            <a href="/" class="btn-link">На сайт</a>
+            <h1>Действия</h1>
+            <button class="btn" onclick="openModal('add')">Добавить</button>
+            <button class="btn" onclick="openModal('edit')">Изменить</button>
+            <button class="btn" onclick="openModal('del')">Удалить</button>
+            
+            <h1>Таблицы</h1>
+            {% for model in models %}
+            <button class="btn table-btn" 
+                    data-table="{{ model.__name__ }}" 
+                    data-pk="{{ model.__table__.primary_key.columns.values()[0].name }}"
+                    data-json='{{ model.dict_(True, False) | tojson }}'>
+                {{ model.__name__ }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div id="addModal" class="modal">
+        <div class="form">
+            <h2 id="modalTitle">Действие</h2>
+            <form id="addForm" method="POST">
+                <div id="formFields"></div>
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn">Подтвердить</button>
+                    <button type="button" class="btn" onclick="closeModal()">Закрыть</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentTableName = '';
+        let currentData = [];
+        let selectedId = null;
+        let currentPkField = ''; 
+        document.querySelectorAll('.table-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                try {
+                    currentData = JSON.parse(this.getAttribute('data-json'));
+                    currentTableName = this.getAttribute('data-table');
+                    currentPkField = this.getAttribute('data-pk');
+                    selectedId = null;
+                    
+                    const headers = document.getElementById('tableHeaders');
+                    const body = document.getElementById('tableBody');
+                    document.getElementById('currentTableName').textContent = this.textContent.trim();
+                    
+                    headers.innerHTML = ''; 
+                    body.innerHTML = '';
+
+                    if (currentData.length > 0) {
+                        Object.keys(currentData[0]).forEach(key => {
+                            let th = document.createElement('th');
+                            th.textContent = key;
+                            headers.appendChild(th);
+                        });
+
+                        currentData.forEach(item => {
+                            let row = document.createElement('tr');
+                            
+                            const itemId = item[currentPkField];
+                            
+                            row.onclick = () => {
+                                document.querySelectorAll('#tableBody tr').forEach(r => r.classList.remove('selected'));
+                                row.classList.add('selected');
+                                selectedId = itemId;
+                            };
+
+                            Object.values(item).forEach(val => {
+                                let td = document.createElement('td');
+                                td.innerHTML = `<div class="cell-content">${val}</div>`;
+                                row.appendChild(td);
+                            });
+                            body.appendChild(row);
+                        });
+                    }
+                } catch (e) {
+                    console.error("Ошибка парсимга данных таблицы:", e);
+                }
+            });
+        });
+
+        function openModal(action) {
+            if (!currentTableName) return alert("Выберите таблицу");
+            if (action !== 'add' && selectedId === null) return alert("Выберите строку в таблице");
+
+            const formFields = document.getElementById('formFields');
+            const modal = document.getElementById('addModal');
+            document.getElementById('modalTitle').textContent = action.toUpperCase();
+            
+            formFields.innerHTML = `
+                <input type="hidden" name="meta_model" value="${currentTableName}">
+                <input type="hidden" name="meta_action" value="${action}">
+            `;
+            
+            if (action !== 'add') {
+                formFields.innerHTML += `<input type="hidden" name="meta_id" value="${selectedId}">`;
+            }
+
+            if (action !== 'del' && currentData.length > 0) {
+                const fields = currentData.find(i => i[currentPkField] === selectedId) || currentData[0];
+                
+                Object.keys(fields).forEach(key => {
+                    if (key === currentPkField) return; 
+                    
+                    const val = action === 'edit' ? fields[key] : '';
+                    formFields.innerHTML += `
+                        <div style="margin-bottom:10px">
+                            <label style="display:block; font-weight:bold;">${key}</label>
+                            <input type="text" name="${key}" value="${val}" style="width:100%; box-sizing:border-box; padding:5px;">
+                        </div>`;
+                });
+            } else if (action === 'del') {
+                formFields.innerHTML += `<p>Вы уверены, что хотите удалить объект (${currentPkField}: ${selectedId})?</p>`;
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('addModal');
+            if (event.target == modal) closeModal();
+        }
+    </script>
+
+</body>
+</html>

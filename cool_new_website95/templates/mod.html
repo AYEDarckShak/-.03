@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Модерация - KeePep</title>
+    <link rel="stylesheet" href="/templates/css/style.css">
+    <link rel="stylesheet" href="/templates/css/index.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            KeePep
+        </a>
+        <nav>
+            <span style="color: var(--text-muted); font-size: 14px; margin-right: 10px;">Панель модератора</span>
+            <a href="/" class="btn-link">На сайт</a>
+            <a href="/log_out" class="btn-link logout">Выйти</a>
+        </nav>
+    </header>
+    
+    <main>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1 style="font-size: 32px; font-weight: 800;">Объекты на проверке</h1>
+            <span class="status-badge" style="background: rgba(99, 102, 241, 0.1); color: var(--accent); padding: 8px 16px;">Всего: {{ len(houses_data) }}</span>
+        </div>
+        
+        <section class="make-order">
+            {% for house in houses_data %}
+            <div class="card"
+                data-id="{{ house.id }}" 
+                data-title="{{ house.short_description }}" 
+                data-price="{{ big_num_to_str(house.price) }} ₽{{ '/мес' if(house.type_placement=='lease') else '' }}"
+                data-address="{{ house.address }}"
+                data-area="{{ house.house_area }} м²"
+                data-floors="{{ house.number_floors }}"
+                data-rooms="{{ house.rooms }}"
+                data-desc="{{ house.description }}">
+                
+                <div class="img-container">
+                    <img src="/image/{{ house.id }}" alt="">
+                </div>
+                <div class="card-info">
+                    <span class="status-badge" style="margin-bottom: 10px; display: inline-block;">Новый объект</span>
+                    <h2 class="card-title">{{ house.short_description }}</h2>
+                    <p class="card-price">{{ big_num_to_str(house.price) }} ₽{{ '/мес' if(house.type_placement=='lease') else  ''  }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+    </main>
+    
+    <div id="modal" class="modal">
+        <div class="full-page-modal">
+            <span class="close" onclick="closeModal()">&times;</span>
+            
+            <div class="modal-grid">
+                <div class="modal-image-block">
+                    <img id="m-img" src="" alt="">
+                </div>
+                
+                <div class="modal-info-block">
+                    <div class="modal-header-text">
+                        <h2 id="m-title"></h2>
+                        <p id="m-address" class="modal-location"></p>
+                    </div>
+                    
+                    <div class="specs-grid">
+                        <div class="spec-card"><span>Площадь</span><b id="m-area"></b></div>
+                        <div class="spec-card"><span>Этажей</span><b id="m-floors"></b></div>
+                        <div class="spec-card"><span>Комнат</span><b id="m-rooms"></b></div>
+                    </div>
+                    
+                    <div class="modal-price-container">
+                        <span class="price-label">Заявленная стоимость</span>
+                        <div class="price-spec"><b id="m-price"></b></div>
+                    </div>
+                    
+                    <div class="description-section">
+                        <h3>Описание для проверки</h3>
+                        <p id="m-desc"></p>
+                    </div>
+                    
+                    <form id="modForm" method="POST" action="/mod">
+                        <input type="hidden" name="house_id" id="house_id_input">
+                        
+                        <div class="mod-controls" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                            <button type="submit" name="action" value="approve" class="btn btn-approve" style="height: 55px; font-size: 16px;">Одобрить</button>
+                            <button type="submit" name="action" value="reject" class="btn btn-reject" style="height: 55px; font-size: 16px; background-color: transparent; border: 1px solid #ef4444; color: #ef4444;">Отклонить</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const modal = document.getElementById('modal');
+        const houseIdInput = document.getElementById('house_id_input');
+        
+        document.addEventListener('click', function(e) {
+            const card = e.target.closest('.card');
+            if (card) {
+                document.getElementById('m-title').innerText = card.dataset.title;
+                document.getElementById('m-address').innerText = card.dataset.address;
+                document.getElementById('m-area').innerText = card.dataset.area;
+                document.getElementById('m-floors').innerText = card.dataset.floors;
+                document.getElementById('m-rooms').innerText = card.dataset.rooms;
+                document.getElementById('m-price').innerText = card.dataset.price;
+                document.getElementById('m-desc').innerText = card.dataset.desc;
+                document.getElementById('m-img').src = card.querySelector('img').src;
+                
+                houseIdInput.value = card.dataset.id;
+                
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+        });
+        
+        function closeModal() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        
+        window.onclick = function(event) {
+            if (event.target == modal) closeModal();
+        }
+    </script>
+</body>
+</html>

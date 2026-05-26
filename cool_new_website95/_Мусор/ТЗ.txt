@@ -1,0 +1,87 @@
+
+Сайт:
+1. Главная страница
+1.1. Карточки товаров
+1.2. Модальное окно у карточек.
+1.3. Ссылка на зарыгыстрироваться/кнопка выйти из аккаунта
+1.4. Кнопка Продать домик (свой)
+1.5. Просмотр промодерированных заявок. 
+1.6. Ссылка на модерацию
+
+2. Заявка на приобретение домика
+2.0. Домой, Выйти кнопки
+2.1. Форма (Семейное положение, дети, животина, на сколько (до какой даты), дискрипшн)
+
+3. Регистрация
+3.0. Домой, Выйти кнопки
+3.1. Кнопка домой
+3.2. Зарегестрироваться
+3.3. Форма (Имя, Фамилия, Отчество, Номер телефона, Почта, дата рождения, Пароль)
+
+4. Войти
+4.0. Домой, Выйти кнопки
+4.1. Войти
+4.2. Форма (Почта, Пароль)
+
+5. Модерация 
+5.0. Домой, Выйти кнопки
+5.1. Карточки заявок 
+5.2. Модальное окно карточек (data карточки, форма: [отклонить/принять, причина бана])
+
+6. Администрации
+6.0. Домой, Выйти кнопки
+6.1. Интерфейс работы с БД
+
+7. Свои сделки
+1. Карточки всех сделок
+2. Модальное окно к каждой карточке
+
+
+    БД:
+
+Таблица Deals
+id — Integer — INTEGER — первичный ключ
+app_home_id — Integer — INTEGER — обязательное поле (внешний ключ на ApplicationsHomeowners.id)
+user_id — Integer — INTEGER — обязательное поле (внешний ключ на Users.id)
+data — DateTime — DATETIME — значение по умолчанию: текущее время (datetime.now)
+total_money — Integer — INTEGER — может быть пустым
+start_date — DateTime — DATETIME — может быть пустым
+end_date — DateTime — DATETIME — может быть пустым
+transaction_details — Text — TEXT — может быть пустым
+
+Таблица ApplicationsUser
+id — Integer — INTEGER — первичный ключ
+app_home_id — Integer — INTEGER — обязательное поле (внешний ключ на ApplicationsHomeowners.id)
+user_id — Integer — INTEGER — обязательное поле (внешний ключ на Users.id)
+data — DateTime — DATETIME — значение по умолчанию: текущее время (datetime.now)
+total_people — Integer — INTEGER — обязательное поле
+total_children — Integer — INTEGER — обязательное поле
+pets — Boolean — BOOLEAN — обязательное поле, значение по умолчанию: False (0)
+appeal — Text — TEXT — может быть пустым
+
+Таблица ApplicationsHomeowners
+id — Integer — INTEGER — первичный ключ
+owner_id — Integer — INTEGER — может быть пустым (внешний ключ на users.id)
+data — DateTime — DATETIME — значение по умолчанию: текущее время (datetime.now)
+status — Enum — VARCHAR — обязательное поле (варианты: for_sale, sold_out, currently_rented)
+type_placement — Enum — VARCHAR — обязательное поле (варианты: sale, lease)
+type_house — Enum — VARCHAR — обязательное поле (варианты: flat, private_home)
+price — Float — FLOAT — обязательное поле
+description — Text — TEXT — может быть пустым
+house_area — Float — FLOAT — может быть пустым
+address — String(128) — VARCHAR(128) — обязательное поле
+number_floors — Integer — INTEGER — значение по умолчанию: 1
+
+Таблица Users
+id — Integer — INTEGER — первичный ключ
+first_name — String(128) — VARCHAR(128) — обязательное поле
+last_name — String(128) — VARCHAR(128) — обязательное поле
+patronymic — String(128) — VARCHAR(128) — может быть пустым
+start_date — Date — DATE — обязательное поле
+phone_number — Integer — INTEGER — обязательное поле
+email — String(128) — VARCHAR(128) — обязательное поле
+
+Таблица Accounts
+email — String(128) — VARCHAR(128) — первичный ключ, обязательное поле
+password_hash — Text — TEXT — обязательное поле
+access_level — Integer — INTEGER — значение по умолчанию: 0
